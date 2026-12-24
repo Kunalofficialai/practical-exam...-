@@ -1,0 +1,53 @@
+-- SkyRoutes Airlines | Power BI DAX Measures
+-- Create these measures in the FactFlights table (or a dedicated Measures table).
+
+Total Flights =
+DISTINCTCOUNT(FactFlights[FlightID])
+
+Total Revenue =
+SUM(FactFlights[Revenue])
+
+Total Operational Cost =
+SUM(FactFlights[OperationalCost])
+
+Total Profit =
+[Total Revenue] - [Total Operational Cost]
+
+Average Profit per Flight =
+DIVIDE([Total Profit], [Total Flights])
+
+Average Revenue per Flight =
+DIVIDE([Total Revenue], [Total Flights])
+
+Seats Sold =
+SUM(FactFlights[SeatsSold])
+
+Seats Available =
+SUM(FactFlights[SeatsAvailable])
+
+Occupancy Rate =
+DIVIDE([Seats Sold], [Seats Available], 0)
+
+Occupancy Rate % =
+[Occupancy Rate] * 100
+
+Average Flight Duration (Mins) =
+AVERAGE(FactFlights[FlightDurationMins])
+
+Revenue per Flight Minute =
+DIVIDE([Total Revenue], SUM(FactFlights[FlightDurationMins]))
+
+Profit Margin % =
+DIVIDE([Total Profit], [Total Revenue], 0)
+
+Top 10 Route Profit =
+VAR RouteRank =
+    RANKX(ALLSELECTED(DimRoute[RouteCode]), [Total Profit], , DESC, DENSE)
+RETURN
+    IF(RouteRank <= 10, [Total Profit])
+
+Monthly Profit =
+[Total Profit]
+
+Route Count =
+DISTINCTCOUNT(DimRoute[RouteCode])

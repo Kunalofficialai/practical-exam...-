@@ -1,0 +1,24 @@
+// Power Query M: import the supplied CSV (edit path to your local file)
+let
+    Source = Csv.Document(
+        File.Contents("C:\YOUR_FOLDER\AirlineRoutesData.csv"),
+        [Delimiter=",", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.Csv]
+    ),
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    ChangedTypes = Table.TransformColumnTypes(PromotedHeaders,{
+        {"FlightID", type text},
+        {"RouteCode", type text},
+        {"Origin", type text},
+        {"Destination", type text},
+        {"FlightDate", type date},
+        {"FlightDurationMins", Int64.Type},
+        {"AircraftType", type text},
+        {"SeatsAvailable", Int64.Type},
+        {"SeatsSold", Int64.Type},
+        {"Revenue", Currency.Type},
+        {"OperationalCost", Currency.Type}
+    }),
+    AddedProfit = Table.AddColumn(ChangedTypes, "Profit", each [Revenue] - [OperationalCost], Currency.Type),
+    AddedFlightMonth = Table.AddColumn(AddedProfit, "FlightMonth", each Date.ToText([FlightDate], "yyyy-MM"), type text)
+in
+    AddedFlightMonth
